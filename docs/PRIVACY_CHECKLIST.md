@@ -1,0 +1,25 @@
+# Privacy checklist (verified by `server/tests/privacy.test.js`)
+- [x] Public responses never contain email, phone, name, user_id, exact coordinates, private notes, expected answers, private image paths, embeddings.
+- [x] Public coordinates are fuzzed once at creation (<= 300 m) and stored; never recomputed per request.
+- [x] Distance/radius/sort use the fuzzed coordinates only.
+- [x] Verification questions are only returned to the owner/admin (public sees a count).
+- [x] Sensitive categories: generic public text, no public photos, details only in encrypted notes.
+- [x] Uploads: decoded + re-encoded, EXIF/GPS stripped, private dir never served statically.
+- [x] Secrets (answers, notes) encrypted at rest with AES-256-GCM.
+- [x] Claim form returns questions/choices only; claimant responses carry no score, per-answer result or expected answer.
+- [x] Claimant answers encrypted at rest (AES-256-GCM); only a keyed hash is used for duplicate detection.
+- [x] Chat is readable/writable only by the two parties (strangers and admins get 404); parties appear by role + alias, never id/email (REST and socket payloads scanned in tests).
+- [x] Phone numbers, emails and links typed in chat are masked before storage and the sender is warned; HTML and invisible characters are stripped.
+- [x] Notifications and notification emails are generic: no names, aliases, item details, answers or message text.
+- [x] Sockets require a valid, active-account JWT; expired tokens are dropped; banned users are cut off on their next action.
+- [x] Handover code: never stored (derived on demand from the server key); only a keyed hash is kept; shown to the claimant only (finder 403, strangers 404); not present in any other response, notification or email (tests scan them).
+- [x] Handover attempts are limited (5 wrong entries lock, 6th refused even if correct, expired codes refused before comparison).
+- [x] The agreed meeting place is visible only to the two parties, appears only once the handover is arranged and is withdrawn when the claim ends; contact details typed into it are masked.
+- [x] The QR link keeps the code in the URL fragment (never sent to a server); the page pre-fills without auto-submitting and removes it from history.
+- [x] Status timeline: no user ids; a claimant sees only their own milestones and no notes; failed/declined claimants and strangers get 404.
+- [x] Ratings and trust scores are visible only to their owner; the finder is never shown the claimant's rating value.
+- [x] Matching compares only blurred coordinates, public wording and PUBLIC photos of the found item; a private photo never changes a visible result (tested).
+- [x] Match responses carry the found item's public view plus a confidence band and generic reasons: no score/weights, no finder id, no exact location, no questions (tests scan the payload).
+- [x] Matches are readable only by the owner of the lost report (strangers, the finder and found items get 404); the finder is never told who might own the item; match notifications are generic.
+- [x] Identity documents are matched on place and time only, within a tighter radius, and never rated above "possible".
+- [ ] Phase 9: moderator confirmation before handing over sensitive items; admin access paths audited.

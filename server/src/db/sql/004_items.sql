@@ -1,0 +1,38 @@
+-- One table for lost AND found reports.
+-- location/exact_lat/exact_lng/private_notes_enc are PRIVATE (owner + admin only).
+-- public_lat/public_lng are the fuzzed (<=300 m) coordinates, generated ONCE at creation.
+CREATE TABLE items (
+  id CHAR(36) NOT NULL,
+  type ENUM('lost','found') NOT NULL,
+  user_id CHAR(36) NOT NULL,
+  category_id INT NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  public_description TEXT NOT NULL,
+  private_notes_enc VARBINARY(8192) NULL,
+  color VARCHAR(30) NULL,
+  brand VARCHAR(60) NULL,
+  event_at DATETIME NOT NULL,
+  location POINT NOT NULL SRID 4326,
+  exact_lat DECIMAL(9,6) NOT NULL,
+  exact_lng DECIMAL(9,6) NOT NULL,
+  public_lat DECIMAL(9,6) NOT NULL,
+  public_lng DECIMAL(9,6) NOT NULL,
+  public_radius_m INT NOT NULL DEFAULT 300,
+  address_hint VARCHAR(255) NULL,
+  is_sensitive BOOLEAN NOT NULL DEFAULT 0,
+  status ENUM('draft','active','claim_pending','verified','handover_pending','returned','closed','expired','removed') NOT NULL DEFAULT 'active',
+  holding_type ENUM('with_finder','at_police','at_custody_point') NULL,
+  embedding JSON NULL,
+  expires_at DATETIME NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  SPATIAL INDEX idx_items_location (location),
+  FULLTEXT INDEX ft_items_text (title, public_description, brand),
+  INDEX idx_items_browse (type, status, category_id, event_at),
+  INDEX idx_items_geo (public_lat, public_lng),
+  INDEX idx_items_user (user_id, created_at),
+  INDEX idx_items_expiry (status, expires_at),
+  CONSTRAINT fk_items_user FOREIGN KEY (user_id) REFERENCES users (id),
+  CONSTRAINT fk_items_category FOREIGN KEY (category_id) REFERENCES categories (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

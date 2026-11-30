@@ -1,0 +1,20 @@
+CREATE TABLE handovers (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  claim_id CHAR(36) NOT NULL,
+  code_hash VARCHAR(255) NOT NULL,
+  code_expires_at DATETIME NOT NULL,
+  attempts INT NOT NULL DEFAULT 0,
+  method ENUM('meet_public_place','police_station','custody_point') NOT NULL,
+  meet_at DATETIME NULL,
+  meet_location_text VARCHAR(255) NULL,
+  meet_lat DECIMAL(9,6) NULL,
+  meet_lng DECIMAL(9,6) NULL,
+  completed_at DATETIME NULL,
+  claimant_confirmed BOOLEAN NOT NULL DEFAULT 0,
+  finder_confirmed BOOLEAN NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_handovers_claim (claim_id),
+  CONSTRAINT fk_handover_claim FOREIGN KEY (claim_id) REFERENCES claims (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
